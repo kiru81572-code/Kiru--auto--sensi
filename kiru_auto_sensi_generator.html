@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KIRU AUTO SENSI GENERATOR</title>
+<style>
+:root{--bg:#090d18;--panel:#121a2b;--line:#26334d;--text:#f4f7ff;--muted:#9aa9c4;--accent:#ffb21a;--cyan:#55d8ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#20264a 0,transparent 35%),var(--bg);color:var(--text);font:16px system-ui,Arial,sans-serif;min-height:100vh}
+.wrap{width:min(760px,92%);margin:32px auto}.brand{text-align:center;margin-bottom:22px}.brand small{color:var(--cyan);font-weight:800;letter-spacing:3px}.brand h1{font-size:clamp(27px,6vw,43px);margin:8px 0;color:var(--accent);text-shadow:0 0 24px #ffb21a33}.brand p{color:var(--muted);margin:0}
+.card{background:linear-gradient(145deg,#151f34,#101727);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 18px 50px #0005}
+label{display:block;font-weight:700;margin:0 0 9px}.searchbox{position:relative}input{width:100%;padding:15px 14px;border-radius:12px;border:1px solid #354361;background:#0b1221;color:var(--text);font-size:16px;outline:none}input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #55d8ff1c}
+.suggestions{display:none;position:absolute;z-index:5;top:calc(100% + 5px);left:0;right:0;max-height:245px;overflow:auto;background:#0d1526;border:1px solid #354361;border-radius:12px}.suggestions button{display:block;width:100%;padding:12px 14px;text-align:left;background:none;border:0;color:var(--text);font-size:15px}.suggestions button:hover{background:#1c2a43}.selected{margin-top:10px;color:var(--cyan);font-size:14px;min-height:20px}
+.options{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 20px}.option{border:1px solid #354361;background:#0b1221;color:var(--text);padding:14px 8px;border-radius:13px;font-weight:800;cursor:pointer}.option.active{border-color:var(--accent);background:#392a12;color:#ffd37a;box-shadow:0 0 0 2px #ffb21a20}
+button.generate{width:100%;padding:16px;border:0;border-radius:13px;background:linear-gradient(90deg,#ff9f0a,#ffd15a);color:#17120a;font-weight:950;font-size:17px;letter-spacing:1px;cursor:pointer}.result{display:none;margin-top:20px}.result h2{margin:0 0 5px}.sub{color:var(--muted);font-size:13px;margin-bottom:14px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:#0b1221;border:1px solid #293753;border-radius:12px;padding:13px}.stat span{display:block;color:var(--muted);font-size:13px}.stat strong{font-size:25px;color:var(--cyan)}.note{color:var(--muted);font-size:12px;line-height:1.5;margin-top:15px}.actions{display:flex;gap:10px;margin-top:14px}.actions button{flex:1;border:1px solid #40506e;background:#18243a;color:var(--text);padding:11px;border-radius:10px;font-weight:700;cursor:pointer}.footer{text-align:center;color:#71809c;font-size:12px;margin:18px 0}
+@media(max-width:480px){.card{padding:16px}.options{gap:6px}.option{font-size:13px}.stats{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="brand"><small>KIRU GAMING PRESENTS</small><h1>⚡ KIRU AUTO SENSI</h1><p>Find a starting sensitivity setup for your phone</p></header>
+<main class="card">
+<label for="phone">1. Search your phone model</label>
+<div class="searchbox"><input id="phone" autocomplete="off" placeholder="Type brand or model — e.g. Vivo Y11"><div class="suggestions" id="suggestions"></div></div>
+<div class="selected" id="selected">No phone selected yet</div>
+<label>2. Choose your play style</label>
+<div class="options" role="group" aria-label="Play style">
+<button class="option active" data-style="drag">🎯 Headshot Drag</button>
+<button class="option" data-style="control">🎮 Control</button>
+<button class="option" data-style="balanced">⚖️ Balanced</button>
+</div>
+<button class="generate" id="generate">GENERATE SENSITIVITY</button>
+<section class="result" id="result" aria-live="polite">
+<h2 id="resultTitle">Your setup</h2><div class="sub" id="resultSub"></div>
+<div class="stats" id="stats"></div>
+<div class="actions"><button id="copy">Copy settings</button><button id="again">Generate again</button></div>
+<p class="note">These are suggested starting values, not guaranteed headshots. Free Fire updates, game settings, screen response and personal drag style can change what feels right. Test in Training Ground and adjust a little at a time. This is an independent fan-made tool, not an official Garena product.</p>
+</section>
+</main>
+<div class="footer">KIRU GAMING • Practice, adjust, improve</div>
+</div>
+<script>
+const phones = [
+"Apple iPhone 11","Apple iPhone 12","Apple iPhone 13","Apple iPhone 14","Apple iPhone 15","Apple iPhone 16",
+"ASUS ROG Phone 5","ASUS ROG Phone 6","ASUS ROG Phone 7",
+"Google Pixel 6","Google Pixel 7","Google Pixel 8","Google Pixel 9",
+"Infinix Hot 10","Infinix Hot 11","Infinix Hot 12","Infinix Hot 30","Infinix Hot 40","Infinix Note 10","Infinix Note 12","Infinix Note 30","Infinix GT 10 Pro","Infinix GT 20 Pro",
+"iQOO Z6","iQOO Z7","iQOO Z9","iQOO Neo 7","iQOO Neo 9",
+"Motorola G32","Motorola G54","Motorola Edge 40","Motorola Edge 50",
+"Nothing Phone (1)","Nothing Phone (2)","Nothing Phone (2a)",
+"OnePlus Nord CE 2","OnePlus Nord CE 3","OnePlus Nord CE 4","OnePlus 9","OnePlus 10R","OnePlus 11","OnePlus 12","OnePlus 13",
+"OPPO A12","OPPO A15","OPPO A16","OPPO A17","OPPO A38","OPPO A54","OPPO A57","OPPO F19","OPPO F21 Pro","OPPO Reno 8","OPPO Reno 10","OPPO Reno 11",
+"POCO C3","POCO M3","POCO M4 Pro","POCO X3","POCO X5 Pro","POCO X6 Pro","POCO F4","POCO F5","POCO F6",
+"Realme C11","Realme C21","Realme C25","Realme C33","Realme C55","Realme 8","Realme 9 Pro","Realme 10","Realme 11 Pro","Realme 12 Pro","Realme Narzo 50","Realme Narzo 60",
+"Redmi 9A","Redmi 9","Redmi 10","Redmi 10 Prime","Redmi 12","Redmi 13C","Redmi Note 8","Redmi Note 9","Redmi Note 10","Redmi Note 11","Redmi Note 12","Redmi Note 13","Redmi Note 14","Redmi K50i","Redmi K70",
+"Samsung Galaxy A10","Samsung Galaxy A12","Samsung Galaxy A14","Samsung Galaxy A15","Samsung Galaxy A25","Samsung Galaxy A34","Samsung Galaxy A35","Samsung Galaxy A50","Samsung Galaxy A52","Samsung Galaxy A54","Samsung Galaxy S21","Samsung Galaxy S22","Samsung Galaxy S23","Samsung Galaxy S24","Samsung Galaxy S25",
+"Vivo Y11","Vivo Y12","Vivo Y15","Vivo Y16","Vivo Y17","Vivo Y20","Vivo Y21","Vivo Y22","Vivo Y27","Vivo Y28","Vivo T1","Vivo T2","Vivo T3","Vivo V20","Vivo V25","Vivo V27","Vivo V29","Vivo V30","Vivo X80","Vivo X100"
+];
+const input=document.getElementById('phone'), list=document.getElementById('suggestions'), selected=document.getElementById('selected');
+let chosen='', style='drag', lastValues={};
+function showMatches(){
+ const q=input.value.trim().toLowerCase(); list.innerHTML='';
+ if(!q){list.style.display='none';return}
+ const matches=phones.filter(p=>p.toLowerCase().includes(q)).slice(0,18);
+ matches.forEach(p=>{const b=document.createElement('button');b.type='button';b.textContent=p;b.onclick=()=>{chosen=p;input.value=p;selected.textContent='✓ Selected: '+p;list.style.display='none'};list.appendChild(b)});
+ const custom=document.createElement('button');custom.type='button';custom.textContent='Use entered name: '+input.value;custom.onclick=()=>{chosen=input.value.trim();selected.textContent='✓ Selected: '+chosen+' (custom model)';list.style.display='none'};list.appendChild(custom);
+ list.style.display='block';
+}
+input.addEventListener('input',()=>{chosen='';selected.textContent='';showMatches()});
+document.addEventListener('click',e=>{if(!e.target.closest('.searchbox'))list.style.display='none'});
+document.querySelectorAll('.option').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.option').forEach(x=>x.classList.remove('active'));b.classList.add('active');style=b.dataset.style}));
+function generate(){
+ if(!chosen){if(input.value.trim()){chosen=input.value.trim()}else{alert('Please search and select your phone model first.');input.focus();return}}
+ // Stable, phone-name-based variation keeps repeat generations consistent.
+ let hash=0;for(let i=0;i<chosen.length;i++)hash=(hash*31+chosen.charCodeAt(i))>>>0;
+ const base=(style==='drag'?[190,184,178,168,105,150]:style==='control'?[174,166,158,148,92,135]:[182,176,168,158,98,142]);
+ const names=['General','Red Dot','2X Scope','4X Scope','Sniper Scope','Free Look'];
+ const vals=base.map((v,i)=>Math.max(80,Math.min(200,v+(((hash>>(i*3%24))&7)-3)*2)));
+ lastValues=Object.fromEntries(names.map((n,i)=>[n,vals[i]]));
+ document.getElementById('resultTitle').textContent='Your Sensitivity Setup';
+ document.getElementById('resultSub').textContent=chosen+' • '+({drag:'Headshot Drag',control:'Control',balanced:'Balanced'}[style]);
+ document.getElementById('stats').innerHTML=names.map((n,i)=>`<div class="stat"><span>${n}</span><strong>${vals[i]}</strong></div>`).join('');
+ document.getElementById('result').style.display='block';
+}
+document.getElementById('generate').onclick=generate;
+document.getElementById('again').onclick=generate;
+document.getElementById('copy').onclick=async()=>{const t=chosen+' — '+Object.entries(lastValues).map(([k,v])=>k+': '+v).join('\\n');try{await navigator.clipboard.writeText(t);alert('Settings copied!')}catch(e){alert(t)}};
+</script>
+</body></html>
